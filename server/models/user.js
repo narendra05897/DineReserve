@@ -65,9 +65,9 @@ const userSchema = new mongoose.Schema(
   }
 );
 
-userSchema.pre("save", async function (next) {
+userSchema.pre("save", async function () {
   if (!this.isModified("password")) {
-    return next();
+    return;
   }
 
   const salt = await bcrypt.genSalt(10);
@@ -76,8 +76,6 @@ userSchema.pre("save", async function (next) {
     this.password,
     salt
   );
-
-  next();
 });
 
 userSchema.methods.comparePassword =
