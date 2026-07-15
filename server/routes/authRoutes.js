@@ -8,8 +8,10 @@ const {
   logout,
   refreshToken,
   getProfile,
-} = require("../controllers/authController");
-
+  updateProfile,
+} = require(
+  "../controllers/authController"
+);
 
 
 const {
@@ -44,6 +46,11 @@ router.get(
   "/me",
   protect,
   getProfile
+);
+router.put(
+  "/profile",
+  protect,
+  updateProfile
 );
 
 module.exports = router;

@@ -9,16 +9,43 @@ exports.register = async (req, res) => {
   try {
     const { name, email, password, phone } = req.body;
 
-    const existingUser = await User.findOne({
-      email,
-    });
+    const existingUser =
+  await User.findOne({
+    $or: [
+      { email },
+      { phone },
+    ],
+  });
 
-    if (existingUser) {
-      return res.status(400).json({
-        success: false,
-        message: "Email already registered",
-      });
-    }
+if (existingUser) {
+  const messages = [];
+  if (
+  existingUser.email === email &&
+  existingUser.phone === phone
+) {
+  return res.status(400).json({
+    success: false,
+    message:
+      "Email and phone number are already registered.",
+  });
+}
+
+  if (
+    existingUser.email === email
+  ) {
+    messages.push(
+      "Email already registered"
+    );
+  }
+
+  if (
+    existingUser.phone === phone
+  ) {
+    messages.push(
+      "Phone number already registered"
+    );
+  }
+}
 
     const user = await User.create({
       name,
@@ -215,3 +242,45 @@ exports.getProfile = async (
     user: req.user,
   });
 };
+exports.updateProfile =
+  async (req, res) => {
+    try {
+      const user =
+        await User.findById(
+          req.user._id
+        );
+
+      if (!user) {
+        return res.status(404).json({
+          success: false,
+          message:
+            "User not found",
+        });
+      }
+
+      user.name =
+        req.body.name ||
+        user.name;
+
+      user.phone =
+        req.body.phone ||
+        user.phone;
+
+      await user.save();
+
+      res.status(200).json({
+        success: true,
+        message:
+          "Profile updated successfully",
+        user,
+      });
+    } catch (error) {
+      console.error(error);
+
+      res.status(500).json({
+        success: false,
+        message:
+          "Failed to update profile",
+      });
+    }
+  };
