@@ -60,6 +60,13 @@ const reservationSchema =
   type: String,
   default: "",
 },
+checkedIn: {
+  type: Boolean,
+  default: false,
+},
+checkedInAt: {
+  type: Date,
+},
     },
     {
       timestamps: true,

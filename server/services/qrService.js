@@ -3,9 +3,11 @@ const QRCode = require(
 );
 
 const generateQRCode =
-  async (data) => {
+  async (
+    reservationId
+  ) => {
     return await QRCode.toDataURL(
-      JSON.stringify(data)
+      reservationId.toString()
     );
   };
 

@@ -56,17 +56,17 @@ router.get(
   protect,
   getReservationQR
 );
+router.patch(
+  "/checkin/:id",
+  protect,
+  authorize("admin"),
+  checkInReservation
+);
 
 router.put(
   "/:id/cancel",
   protect,
   cancelReservation
-);
-router.post(
-  "/checkin",
-  protect,
-  authorize("admin"),
-  checkInReservation
 );
 
 router.get(

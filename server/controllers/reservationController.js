@@ -120,15 +120,10 @@ exports.createReservation =
           specialRequest,
         });
 
-        const qrCode =
-  await generateQRCode({
-    reservationId:
-      reservation._id,
-    customerId:
-      reservation.customer,
-    restaurantId:
-      reservation.restaurant,
-  });
+const qrCode =
+  await generateQRCode(
+    reservation._id
+  );
 
 reservation.qrCode =
   qrCode;
@@ -515,6 +510,61 @@ res.status(200).json({
         success: false,
         message:
           "Failed to fetch reservation",
+      });
+    }
+  };
+  exports.checkInReservation =
+  async (req, res) => {
+    try {
+      const reservation =
+        await Reservation.findById(
+          req.params.id
+        );
+
+      if (!reservation) {
+        return res.status(404).json({
+          success: false,
+          message:
+            "Reservation not found",
+        });
+      }
+
+      if (
+        reservation.checkedIn
+      ) {
+        return res.status(400).json({
+          success: false,
+          message:
+            "Customer already checked in",
+        });
+      }
+
+      reservation.checkedIn =
+        true;
+
+      reservation.checkedInAt =
+        new Date();
+
+      reservation.status =
+        "completed";
+
+      await reservation.save();
+
+      return res.json({
+        success: true,
+        message:
+          "Customer checked in successfully",
+      });
+    } catch (error) {
+      console.error(
+        "CHECKIN ERROR:",
+        error
+      );
+
+      return res.status(500).json({
+        success: false,
+        message:
+          "Check in failed",
       });
     }
   };
