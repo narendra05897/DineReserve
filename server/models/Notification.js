@@ -27,11 +27,12 @@ const notificationSchema =
       type: {
         type: String,
         enum: [
-          "reservation_created",
-          "reservation_cancelled",
-          "reservation_confirmed",
-          "general",
-        ],
+  "reservation_created",
+  "reservation_cancelled",
+  "reservation_confirmed",
+  "reservation_completed",
+  "general",
+],
         default: "general",
       },
 

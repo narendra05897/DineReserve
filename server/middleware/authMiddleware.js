@@ -1,16 +1,11 @@
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
 
-exports.protect = async (
-  req,
-  res,
-  next
-) => {
+exports.protect = async (req, res, next) => {
   try {
     let token;
 
-    const authHeader =
-      req.headers.authorization;
+    const authHeader = req.headers.authorization;
 
     if (
       authHeader &&
@@ -19,7 +14,9 @@ exports.protect = async (
       token = authHeader.split(" ")[1];
     }
 
+
     if (!token) {
+
       return res.status(401).json({
         success: false,
         message: "Not authorized",
@@ -35,7 +32,9 @@ exports.protect = async (
       decoded.id
     ).select("-password -refreshToken");
 
+
     if (!user) {
+
       return res.status(401).json({
         success: false,
         message: "User not found",
@@ -46,13 +45,13 @@ exports.protect = async (
 
     next();
   } catch (error) {
+
     return res.status(401).json({
       success: false,
       message: "Invalid token",
     });
   }
 };
-
 exports.authorize =
   (...roles) =>
   (req, res, next) => {

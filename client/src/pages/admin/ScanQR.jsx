@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { Html5QrcodeScanner } from "html5-qrcode";
 import toast from "react-hot-toast";
-import axios from "axios";
+import api from "../../api/axios";
 
 export default function ScanQR() {
   useEffect(() => {
@@ -14,23 +14,35 @@ export default function ScanQR() {
       false
     );
 
-    scanner.render(
-      async (decodedText) => {
-        try {
-          const res = await axios.patch(
-            `/api/reservations/checkin/${decodedText}`
-          );
+    let isProcessing = false;
 
-          toast.success(res.data.message);
-        } catch (err) {
-          toast.error(
-            err.response?.data?.message ||
-              "Check-in failed"
-          );
-        }
-      },
-      () => {}
-    );
+scanner.render(
+  async (decodedText) => {
+    if (isProcessing) return;
+
+    isProcessing = true;
+
+    try {
+      console.log("QR Decoded:", decodedText);
+
+      await scanner.clear();
+
+      const res = await api.patch(
+        `/reservations/checkin/${decodedText}`
+      );
+
+      toast.success(res.data.message);
+    } catch (err) {
+      toast.error(
+        err.response?.data?.message ||
+        "Check-in failed"
+      );
+
+      isProcessing = false;
+    }
+  },
+  () => {}
+);
 
     return () => {
       try {
